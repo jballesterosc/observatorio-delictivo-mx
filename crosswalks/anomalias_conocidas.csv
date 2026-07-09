@@ -1,0 +1,3 @@
+version,fuente,anio,mes,municipio_clave,bien_juridico,tipo,subtipo,modalidad,valor_observado,data_cut_observado,vintage_observado,observacion,hipotesis
+1,sesnsp,2018,5,27011,El patrimonio,Robo,Robo de vehículo automotor,Robo de coche de 4 ruedas Sin violencia,-1,2025-12,2026-07-09,Valor -1 en la fuente publicada; causa no determinada,HIPÓTESIS (no verificada): corrección administrativa que restó de más
+1,sesnsp,2017,9,9006,Libertad personal,Otros delitos que atentan contra la libertad personal,Otros delitos que atentan contra la libertad personal,Otros delitos que atentan contra la libertad personal,-1,2025-12,2026-07-09,Valor -1 en la fuente publicada; causa no determinada,HIPÓTESIS (no verificada): corrección administrativa que restó de más

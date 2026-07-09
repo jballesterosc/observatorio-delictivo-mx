@@ -7,7 +7,7 @@ ingest-sesnsp:
 	uv run observatorio ingest sesnsp
 
 transform:
-	@echo "Pendiente: capa de transformación (Fase 2)." && exit 1
+	uv run observatorio transform sesnsp
 
 reproduce:
 	@echo "Pendiente: se habilita con el primer reporte publicado (Fase 4)." && exit 1

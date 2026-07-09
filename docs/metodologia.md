@@ -77,6 +77,12 @@ defunciones por homicidio del INEGI (registros vitales/forenses) divergen de
 forma sistemática: unidades de conteo distintas (carpetas vs. víctimas),
 momentos de registro distintos, criterios de clasificación distintos.
 
+Que esta conciliación sea necesaria no es especulación: el corte dic-2025 del
+SESNSP contiene celdas municipales con conteo **-1** — un valor publicado que
+no puede ser literalmente cierto (ver anomalías conocidas, §7) — evidencia
+concreta de que las cifras del SESNSP son artefactos administrativos, no
+verdad de campo.
+
 Por documentar:
 
 - Definición exacta de ambas series y sus unidades.
@@ -98,6 +104,19 @@ cambiar cifras de todo el histórico. El pipeline lo maneja así:
   publicada traza hasta el archivo fuente exacto del que salió.
 - `[PENDIENTE]` — política de detección y alerta de revisiones grandes entre
   vintages consecutivos.
+
+**Anomalías conocidas en la fuente.** Los valores publicados se conservan tal
+cual en las tablas de hechos — fidelidad a la fuente — incluso cuando son
+literalmente imposibles (p. ej. conteos negativos: el corte dic-2025 trae dos
+celdas con -1). Cada anomalía conocida se registra en
+`crosswalks/anomalias_conocidas.csv` con la celda exacta, el valor observado,
+el corte y vintage donde se observó, la **observación como hecho** y cualquier
+explicación **como hipótesis claramente marcada** — no publicamos historias
+causales que no podemos sostener. La validación permite, con advertencia
+visible, solo las anomalías registradas; **cualquier anomalía nueva en un
+vintage futuro detiene la transformación**. Registrar corte/vintage de
+observación permite distinguir después "sigue anómalo" de "ya corregido por
+una reexpresión", en vez de arrastrar excepciones obsoletas.
 
 ## 8. Limitaciones conocidas
 

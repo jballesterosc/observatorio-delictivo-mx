@@ -27,6 +27,30 @@ taxonomía armonizada del proyecto.
     se presentan como equivalencias exactas en salidas del pipeline.
   - `notas` — justificación y caveats del mapeo.
 
+## `anomalias_conocidas.csv`
+
+Registro curado de anomalías **observadas en la fuente publicada** (p. ej.
+conteos negativos, que no pueden ser literalmente ciertos). Los valores se
+conservan tal cual en la tabla de hechos — fidelidad a la fuente, nunca se
+recortan ni editan — y la validación los permite *solo* si están registrados
+aquí, con advertencia visible. **Cualquier anomalía nueva en un vintage futuro
+detiene la transformación**: esa es la alarma que este registro preserva.
+
+Disciplina de honestidad por fila:
+
+- `observacion` registra el **hecho** con certeza ("valor -1 en la fuente
+  publicada; causa no determinada").
+- `hipotesis` registra cualquier explicación **claramente marcada como
+  hipótesis no verificada** — no publicamos historias causales que no podemos
+  sostener.
+- `data_cut_observado` y `vintage_observado` registran el corte y el vintage
+  donde se observó (misma disciplina corte-vs-vintage que el resto del
+  pipeline): una reexpresión futura puede corregir la celda, y esto permite
+  distinguir "sigue anómalo" de "ya corregido" en lugar de arrastrar
+  excepciones obsoletas.
+- La coincidencia exige también `valor_observado`: si la celda cambia (p. ej.
+  de -1 a -2), deja de estar permitida y vuelve a fallar.
+
 ## `geo/`
 
 Catálogo geográfico (claves INEGI de entidades y municipios) usado para
