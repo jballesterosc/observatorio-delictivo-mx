@@ -1,0 +1,166 @@
+# Metodología
+
+> **Estado: esqueleto.** Las secciones marcadas `[PENDIENTE]` se completarán
+> conforme avancen las fases del proyecto. Este documento es normativo: cuando
+> el código y este documento discrepen, uno de los dos tiene un bug.
+
+## 1. Alcance y universo
+
+`[PENDIENTE]` — Definiciones por fijar en Fase 0:
+
+- Lista de delitos cubiertos y su definición operativa.
+- Nivel geográfico del dashboard: **estatal vs. municipal** (decisión
+  pendiente, se registrará como ADR-001 en `docs/decisiones/`).
+- Año de inicio de las series (condicionado por la "nueva metodología" del
+  SESNSP, vigente desde 2015).
+
+## 2. Fuentes y sus naturalezas
+
+Cada fuente mide un fenómeno distinto y **no son intercambiables**:
+
+| Fuente | Qué mide realmente |
+| --- | --- |
+| SESNSP | Carpetas de investigación abiertas (delito *denunciado y registrado*) |
+| ENVIPE | Victimización declarada en encuesta (incluye delitos nunca denunciados) |
+| INEGI Defunciones | Muertes clasificadas como homicidio por registros vitales/forenses |
+| ENSU | Percepción subjetiva de inseguridad en zonas urbanas |
+| CONAPO | Población proyectada (denominadores) |
+
+Las fichas técnicas por fuente viven en [`docs/fuentes/`](fuentes/).
+
+## 3. Crosswalk de categorías delictivas
+
+`[PENDIENTE]` — Enfoque general ya definido:
+
+- El crosswalk (`crosswalks/delitos.csv`) es un catálogo curado a mano,
+  versionado mediante una columna `version` y revisado vía PR.
+- Toda equivalencia lleva un nivel de `confianza` (`alta`/`media`/`baja`).
+- Toda equivalencia declara su **nivel de unión** (`nivel_union`): el nivel de
+  la taxonomía fuente al que aplica el mapeo. La taxonomía del SESNSP tiene
+  cuatro niveles (bien jurídico → tipo → subtipo → modalidad) y las fuentes de
+  encuesta (ENVIPE) suelen alinear a `tipo` o `subtipo`, no a `modalidad`;
+  unir al nivel equivocado corrompe silenciosamente las series armonizadas.
+- **Regla dura**: los mapeos de confianza media/baja nunca se presentan como
+  equivalencias exactas en tablas, gráficas ni texto del reporte. Se marcan.
+- Por documentar: criterios de asignación de confianza; tratamiento de
+  categorías que cambian de definición a lo largo del tiempo.
+
+## 4. Denominadores y tasas
+
+`[PENDIENTE]` — Principios ya definidos:
+
+- Todas las tasas son por 100,000 habitantes con denominadores de CONAPO.
+- **Se fija un solo vintage de proyecciones CONAPO para toda la serie** (se
+  registrará como ADR). Mezclar vintages de proyección introduce quiebres
+  artificiales en las tasas.
+- Por documentar: vintage elegido; tratamiento de municipios de población muy
+  pequeña (umbral mínimo de población y/o suavizamiento para rankings).
+
+## 5. Cifra negra
+
+`[PENDIENTE]` — La incidencia del SESNSP subestima el delito real porque solo
+captura lo denunciado y registrado. La ENVIPE estima la *cifra negra*
+(proporción de delitos no denunciados o sin carpeta de investigación) a nivel
+estatal y por tipo de delito.
+
+Por documentar: qué series se ajustan por cifra negra y cómo; cómo se
+comunica la incertidumbre del ajuste; qué series se publican *sin* ajustar y
+con qué advertencia.
+
+## 6. Conciliación SESNSP ↔ INEGI de homicidios
+
+`[PENDIENTE]` — Rasgo analítico distintivo del proyecto, diseñado desde el
+inicio como salida central del pipeline (no un agregado tardío).
+
+Los homicidios dolosos del SESNSP (carpetas de investigación) y las
+defunciones por homicidio del INEGI (registros vitales/forenses) divergen de
+forma sistemática: unidades de conteo distintas (carpetas vs. víctimas),
+momentos de registro distintos, criterios de clasificación distintos.
+
+Por documentar:
+
+- Definición exacta de ambas series y sus unidades.
+- Método de comparación (nivel geográfico, ventana temporal, tratamiento del
+  rezago de registro del INEGI).
+- Métricas de divergencia publicadas y su interpretación.
+- Reglas de cuándo la divergencia es señal de problema de datos vs. diferencia
+  metodológica esperada.
+
+## 7. Revisiones retroactivas y vintages
+
+El SESNSP **reexpresa meses anteriores**: el archivo publicado cada mes puede
+cambiar cifras de todo el histórico. El pipeline lo maneja así:
+
+- Cada descarga se guarda como snapshot inmutable bajo
+  `data/raw/<fuente>/vintage=YYYY-MM-DD/` con un `manifest.json` (SHA-256,
+  URL, timestamp, tamaño). Nada se sobreescribe jamás.
+- Toda tabla procesada lleva su columna `vintage`, de modo que cualquier cifra
+  publicada traza hasta el archivo fuente exacto del que salió.
+- `[PENDIENTE]` — política de detección y alerta de revisiones grandes entre
+  vintages consecutivos.
+
+## 8. Limitaciones conocidas
+
+### 8.1 El contrato de verificación depende de un espejo durable (sin resolver)
+
+Los manifiestos versionados en git (SHA-256 + URL + fecha) permiten verificar
+que una descarga coincide byte por byte con nuestro vintage **solo mientras el
+SESNSP siga sirviendo ese mismo archivo**. Como el SESNSP sobreescribe sus
+archivos publicados al reexpresar, la URL registrada eventualmente servirá
+bytes distintos a los del manifiesto — y en ese momento "clona y verifica"
+deja de funcionar en silencio para vintages viejos.
+
+**Resolución requerida (no opcional): un espejo durable de vintages en
+Zenodo**, donde vivan los bytes crudos de cada snapshot, referenciado desde
+los manifiestos. El espejo es parte del contrato de reproducibilidad, no un
+extra. **La elección es Zenodo específicamente** — preservación académica de
+datos, gratuita tanto para hospedar como para descargar — porque mantiene el
+contrato de reproducibilidad gratuito para todo el mundo, en línea con el
+compromiso "libre y gratuito" del README; un bucket S3 a esa escala no lo
+sería. El espejo es lo que preserva los vintages después de que el SESNSP
+sobreescribe los archivos reexpresados, y Zenodo es la opción que mantiene
+esa garantía gratuita a perpetuidad. **Estado actual: pendiente de
+implementar.** Mientras tanto:
+
+- El contrato completo (verificación byte por byte de cualquier vintage
+  histórico) solo está garantizado para quien conserve los snapshots locales.
+- Quien necesite un vintage que el SESNSP ya reemplazó puede solicitarlo vía
+  issue; los mantenedores conservan todos los snapshots.
+- Ninguna comunicación del proyecto debe prometer verificación byte por byte
+  de vintages históricos "desde la fuente" hasta que el espejo exista.
+
+### 8.2 La única vía de descarga automatizable rezaga meses (SESNSP)
+
+La página oficial del SESNSP está detrás de un challenge anti-bot de
+JavaScript. Este proyecto **no automatiza su evasión** — sería frágil,
+adversarial y una base legalmente gris para infraestructura cuyo valor es ser
+confiable y adoptable. La vía automatizable es el espejo CKAN de
+datos.gob.mx, y ese espejo **rezaga meses** respecto a la página oficial (al
+2026-07-09: corte dic-2025 en el espejo vs. ~may-2026 en la página).
+
+Consecuencias, dichas sin maquillaje:
+
+- La cadencia de refresco automático del dashboard es "cuando el espejo CKAN
+  se actualice", **no** mensual. Un dashboard alimentado solo por la vía
+  automática puede ir meses atrás sin que nada falle visiblemente.
+- Los cortes frescos requieren intervención manual: descargar el archivo
+  desde la página oficial en un navegador y snapshotearlo con
+  `observatorio ingest sesnsp --file <archivo>` — entra al mismo flujo de
+  hash/manifiesto y es un vintage de primera clase.
+- La ingesta advierte cuando el corte descargado está rezagado respecto a la
+  fecha actual.
+
+Mejor que quien adopte el proyecto lea esto aquí a que descubra que su
+dashboard lleva meses silenciosamente desactualizado.
+
+### 8.3 Otras limitaciones
+
+`[PENDIENTE]` — al menos: cifra negra (sec. 5); no comparabilidad entre
+fuentes (sec. 2); ruido de municipios pequeños (sec. 4); cambios de
+metodología del SESNSP previos a 2015; rezago de registro de defunciones
+INEGI.
+
+## 9. Registro de decisiones
+
+Las decisiones de alcance y arquitectura con consecuencias metodológicas se
+documentan como ADRs en [`docs/decisiones/`](decisiones/).

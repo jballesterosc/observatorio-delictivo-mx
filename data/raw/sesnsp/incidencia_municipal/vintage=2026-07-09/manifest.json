@@ -1,0 +1,17 @@
+{
+  "source": "sesnsp/incidencia_municipal",
+  "vintage": "2026-07-09",
+  "filename": "IDM_NM_dic25.csv",
+  "size_bytes": 378737393,
+  "sha256": "3c1245fa6406dde5c73c5b60bf3d1f82ece9c41eec4dde8e273e4b4ab9617c11",
+  "snapshotted_at": "2026-07-09T18:39:23+00:00",
+  "method": "ckan",
+  "url": "https://repodatos.atdt.gob.mx/api_update/sesnsp/incidencia_delictiva/IDM_NM_dic25.csv",
+  "ckan": {
+    "dataset_id": "incidencia_delictiva",
+    "resource_id": "57fbd692-3e5c-4b1b-8621-694cb3a33035",
+    "metadata_modified": "2026-03-03T22:09:46.883462"
+  },
+  "data_cut": "2025-12",
+  "encoding_detected": "latin-1"
+}
