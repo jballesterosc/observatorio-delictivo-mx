@@ -21,10 +21,7 @@ from observatorio.ingestion import base
 SOURCE = "sesnsp/incidencia_municipal"
 CKAN_PACKAGE_SHOW = "https://www.datos.gob.mx/api/3/action/package_show"
 CKAN_DATASET_ID = "incidencia_delictiva"
-USER_AGENT = (
-    "observatorio-delictivo-mx/0.1 "
-    "(+https://github.com/jballesterosc/observatorio-delictivo-mx)"
-)
+USER_AGENT = base.USER_AGENT
 # El corte esperable es el mes anterior (se publica ~día 20); más de este
 # rezago en meses amerita advertir que hay un corte más fresco en la página
 # oficial.

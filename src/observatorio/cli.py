@@ -6,7 +6,7 @@ from typing import Optional
 import typer
 
 from observatorio.ingestion import base as ingestion_base
-from observatorio.ingestion import sesnsp
+from observatorio.ingestion import inegi_edr, sesnsp
 from observatorio.transform import sesnsp as sesnsp_transform
 from observatorio.validate.sesnsp import ValidationError
 
@@ -40,6 +40,35 @@ def ingest_sesnsp(
 ) -> None:
     """Incidencia delictiva municipal (nueva metodología)."""
     sesnsp.ingest(manual_file=file, raw_root=raw_root)
+
+
+@ingest.command("inegi-edr")
+def ingest_inegi_edr(
+    desde: int = typer.Option(
+        inegi_edr.DESDE_DEFAULT,
+        "--desde",
+        help="Primera edición (año estadístico) a ingerir en modo rango.",
+    ),
+    edicion: Optional[int] = typer.Option(
+        None, "--edicion", help="Ingerir solo esta edición."
+    ),
+    file: Optional[Path] = typer.Option(
+        None,
+        "--file",
+        exists=True,
+        dir_okay=False,
+        readable=True,
+        help=(
+            "Snapshotear un ZIP descargado manualmente (fallback documentado "
+            "cuando el API interno de INEGI cambie)."
+        ),
+    ),
+    raw_root: Path = typer.Option(
+        ingestion_base.RAW_ROOT, "--raw-root", help="Raíz de los snapshots crudos."
+    ),
+) -> None:
+    """Defunciones registradas INEGI (EDR), datos abiertos CSV por edición."""
+    inegi_edr.ingest(desde=desde, edicion=edicion, manual_file=file, raw_root=raw_root)
 
 
 @transform.command("sesnsp")

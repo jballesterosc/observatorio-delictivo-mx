@@ -55,6 +55,8 @@ Las fichas técnicas por fuente viven en [`docs/fuentes/`](fuentes/).
   artificiales en las tasas.
 - Por documentar: vintage elegido; tratamiento de municipios de población muy
   pequeña (umbral mínimo de población y/o suavizamiento para rankings).
+- Vía de descarga ya identificada: dataset `proyecciones-de-poblacion` en el
+  CKAN de datos.gob.mx (ver [ficha CONAPO](fuentes/conapo.md)).
 
 ## 5. Cifra negra
 

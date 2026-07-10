@@ -20,6 +20,10 @@ import certifi
 RAW_ROOT = Path("data/raw")
 _LE_INTERMEDIATES_PEM = Path(__file__).parent / "letsencrypt_intermediates.pem"
 MANIFEST_NAME = "manifest.json"
+USER_AGENT = (
+    "observatorio-delictivo-mx/0.1 "
+    "(+https://github.com/jballesterosc/observatorio-delictivo-mx)"
+)
 _CHUNK_BYTES = 1 << 20
 
 

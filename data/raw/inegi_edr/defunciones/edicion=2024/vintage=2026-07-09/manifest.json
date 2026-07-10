@@ -1,0 +1,17 @@
+{
+  "source": "inegi_edr/defunciones/edicion=2024",
+  "vintage": "2026-07-09",
+  "filename": "conjunto_de_datos_edr2024_csv.zip",
+  "size_bytes": 31045816,
+  "sha256": "74667c1b7dc2d9227e08f2c2f548405594f791f143d088aaaccb797cfec66897",
+  "snapshotted_at": "2026-07-10T01:47:21+00:00",
+  "edicion": 2024,
+  "zip_magic_verificado": true,
+  "method": "api_inegi_descargamasiva",
+  "url": "https://www.inegi.org.mx/contenidos/programas/edr/datosabiertos/defunciones/2024/conjunto_de_datos_edr2024_csv.zip",
+  "resolver": {
+    "api": "https://www.inegi.org.mx/app/api/descarga/componente/descargamasiva/lista/archivoscompaginacion",
+    "id_biinegi": "3358",
+    "tipodocto": "12"
+  }
+}
