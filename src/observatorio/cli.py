@@ -29,7 +29,8 @@ def ingest_sesnsp(
         readable=True,
         help=(
             "Snapshotear un archivo descargado manualmente (p. ej. un corte "
-            "fresco de la página oficial) en lugar de descargar vía CKAN."
+            "fresco de la página oficial) en lugar de descargar en automático. "
+            "Es la única vía a cortes más nuevos que el espejo automatizable."
         ),
     ),
     raw_root: Path = typer.Option(

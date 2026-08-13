@@ -9,10 +9,15 @@
 `[PENDIENTE]` — Definiciones por fijar en Fase 0:
 
 - Lista de delitos cubiertos y su definición operativa.
-- Nivel geográfico del dashboard: **estatal vs. municipal** (decisión
-  pendiente, se registrará como ADR-001 en `docs/decisiones/`).
 - Año de inicio de las series (condicionado por la "nueva metodología" del
   SESNSP, vigente desde 2015).
+
+**Nivel geográfico — resuelto.** Almacenamiento municipal; presentación
+estatal por defecto; municipal solo sobre un piso de confiabilidad; sin
+rankings municipales por tasa. La evidencia (el 80% de los municipios tiene
+≤5 homicidios al año, con cambio interanual mediano de 100% en los chicos) y
+las consecuencias están en [ADR-001](decisiones/001-nivel-geografico.md). Los
+umbrales numéricos se fijan cuando haya denominadores CONAPO (§4).
 
 ## 2. Fuentes y sus naturalezas
 
@@ -150,7 +155,28 @@ implementar.** Mientras tanto:
 - Ninguna comunicación del proyecto debe prometer verificación byte por byte
   de vintages históricos "desde la fuente" hasta que el espejo exista.
 
-### 8.2 La única vía de descarga automatizable rezaga meses (SESNSP)
+### 8.2 La única vía de descarga automatizable rezaga meses — y desde 2026-08-13, el catálogo la bloquea
+
+**Actualización 2026-08-13.** El API del CKAN de datos.gob.mx responde **403
+Forbidden**, incluido `site_read` (el endpoint trivial de salud): es un bloqueo
+a nivel de sitio, no algo específico de nuestro dataset. El 2026-07-09
+funcionaba. Consecuencias:
+
+- El resolutor vía `package_show` dejó de funcionar. La ingesta ahora cae a un
+  **sondeo directo de nombres** contra `repodatos.atdt.gob.mx`, que sigue
+  sirviendo los CSV abiertamente (200). Es la misma URL que el catálogo
+  publica; no se rodea ningún control de acceso.
+- El sondeo es epistémicamente **más débil** que el catálogo: entrega *el corte
+  más nuevo que encontró*, no *el corte vigente según el catálogo*. El
+  manifiesto lo registra con `method: "repodatos_sondeo"` y un
+  `resolution_caveat` explícito, para que un análisis posterior no lea esa
+  cifra como si el catálogo la hubiera confirmado.
+- **El rezago no mejoró**: al 2026-08-13, `IDM_NM_ene26.csv` … `IDM_NM_jun26.csv`
+  siguen devolviendo 503 en repodatos. El corte más nuevo automatizable sigue
+  siendo `dic25`, el mismo que hace un mes. Restaurar la automatización **no**
+  produce un vintage nuevo: para eso hace falta `--file`.
+
+El resto de esta sección sigue vigente:
 
 La página oficial del SESNSP está detrás de un challenge anti-bot de
 JavaScript. Este proyecto **no automatiza su evasión** — sería frágil,

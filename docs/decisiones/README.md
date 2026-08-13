@@ -21,12 +21,14 @@ Qué se decidió, en una frase directa.
 Qué habilita, qué cierra, qué riesgos asume.
 ```
 
+## Decisiones tomadas
+
+- [**ADR-001 — Nivel geográfico de presentación**](001-nivel-geografico.md)
+  (aceptada 2026-08-13): almacenamiento municipal, presentación estatal por
+  defecto, municipal solo sobre un piso de confiabilidad, sin rankings
+  municipales por tasa.
+
 ## Decisiones pendientes
 
-- **ADR-001 — Nivel geográfico del dashboard: estatal vs. municipal.**
-  Determina almacenamiento, estrategia de suavizamiento y suite de validación.
-  La ingesta no se bloquea por esto (siempre guardamos el dato municipal tal
-  como lo publica el SESNSP); la agregación es decisión de la capa de
-  transformación.
 - **ADR-002 — Vintage único de proyecciones CONAPO** para los denominadores de
-  toda la serie.
+  toda la serie. Bloquea además los umbrales concretos de ADR-001.

@@ -80,3 +80,46 @@ def test_resolve_municipal_resource_picks_municipal(monkeypatch):
     assert resolved["url"] == "u/IDM_NM_dic25.csv"
     assert resolved["resource_id"] == "m1"
     assert resolved["metadata_modified"] == "2026-03-03T22:09:46"
+
+
+def test_repodatos_url_construye_el_patron_documentado():
+    assert sesnsp.repodatos_url("2025-12").endswith("IDM_NM_dic25.csv")
+    assert sesnsp.repodatos_url("2026-01").endswith("IDM_NM_ene26.csv")
+    # ida y vuelta con el parser: el nombre construido vuelve a dar el corte
+    assert sesnsp.parse_cut(sesnsp.repodatos_url("2026-08").rsplit("/", 1)[-1]) == "2026-08"
+
+
+class _ProbeClient:
+    """Cliente falso: solo `existing` responde 200; el resto 503, como repodatos."""
+
+    def __init__(self, existing: set[str]):
+        self.existing = existing
+        self.seen: list[str] = []
+
+    def head(self, url):
+        self.seen.append(url)
+        name = url.rsplit("/", 1)[-1]
+
+        class R:
+            status_code = 200 if name in self.existing else 503
+
+        return R()
+
+
+def test_resolve_via_repodatos_encuentra_el_corte_mas_nuevo():
+    client = _ProbeClient({"IDM_NM_dic25.csv"})
+    resolved = sesnsp.resolve_via_repodatos(client, date(2026, 8, 13))
+
+    assert resolved["url"].endswith("IDM_NM_dic25.csv")
+    assert resolved["resource_id"] is None
+    # sondea hacia atrás desde el mes actual y se detiene en el primer acierto
+    assert resolved["probed_cuts"][0] == "2026-08"
+    assert resolved["probed_cuts"][-1] == "2025-12"
+    assert len(client.seen) == 9
+
+
+def test_resolve_via_repodatos_acotado_y_con_salida_util():
+    client = _ProbeClient(set())
+    with pytest.raises(RuntimeError, match="--file"):
+        sesnsp.resolve_via_repodatos(client, date(2026, 8, 13), max_back=6)
+    assert len(client.seen) == 6  # termina aunque no exista ninguno

@@ -12,8 +12,24 @@
 | Vía | URL | Estado |
 | --- | --- | --- |
 | Página oficial | `https://www.gob.mx/sesnsp/acciones-y-programas/datos-abiertos-de-incidencia-delictiva` | Corte más reciente, pero **detrás de un challenge anti-bot de JavaScript** — no accesible con HTTP simple. |
-| Catálogo datos.gob.mx (CKAN 2.11) | `https://www.datos.gob.mx/api/3/action/package_show?id=incidencia_delictiva` | API abierta y automatizable; apunta a los CSV en `repodatos.atdt.gob.mx`. |
-| Archivo directo | `https://repodatos.atdt.gob.mx/api_update/sesnsp/incidencia_delictiva/IDM_NM_<mmmYY>.csv` | Descarga directa sin challenge. El nombre incorpora el corte (p. ej. `IDM_NM_dic25.csv`). |
+| Catálogo datos.gob.mx (CKAN 2.11) | `https://www.datos.gob.mx/api/3/action/package_show?id=incidencia_delictiva` | **403 Forbidden desde 2026-08-13** (todo el API, incluido `site_read`). Funcionaba el 2026-07-09. |
+| Archivo directo | `https://repodatos.atdt.gob.mx/api_update/sesnsp/incidencia_delictiva/IDM_NM_<mmmYY>.csv` | Descarga directa sin challenge; **sigue respondiendo 200** (verificado 2026-08-13). El nombre incorpora el corte (p. ej. `IDM_NM_dic25.csv`). Es el fallback vigente. |
+
+### Fallback por sondeo (vigente desde 2026-08-13)
+
+Con el CKAN bloqueado no hay listado que consultar, así que la ingesta
+construye nombres candidatos según el patrón de arriba y sondea hacia atrás
+desde el mes actual (máx. 18) hasta el primer acierto. Semántica verificada de
+repodatos:
+
+- archivo existente → **200**;
+- archivo inexistente → **503** (no 404);
+- a un `HEAD`, el servidor devuelve un `content-length` de relleno (20) que no
+  corresponde al tamaño real — **el código de estado es la única señal fiable**.
+
+Lo que el sondeo entrega es *el corte más nuevo hallado*, no *el vigente según
+el catálogo*. El manifiesto marca esa diferencia (`method`,
+`resolution_caveat`, `probed_cuts`). Ver `docs/metodologia.md` §8.2.
 
 **Rezago conocido del espejo CKAN — limitación de proyecto, no detalle de
 implementación**: al 2026-07-09, el corte servido por datos.gob.mx/repodatos
