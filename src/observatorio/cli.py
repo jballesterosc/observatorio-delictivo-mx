@@ -7,6 +7,7 @@ import typer
 
 from observatorio.ingestion import base as ingestion_base
 from observatorio.ingestion import inegi_edr, sesnsp
+from observatorio.transform import revisiones as revisiones_mod
 from observatorio.transform import sesnsp as sesnsp_transform
 from observatorio.validate.sesnsp import ValidationError
 
@@ -110,6 +111,94 @@ def transform_sesnsp(
         typer.echo("Tabla armonizada: omitida (el crosswalk aún no tiene filas para sesnsp).")
     for advertencia in result.advertencias:
         typer.secho(f"Advertencia: {advertencia}", fg=typer.colors.YELLOW)
+
+
+diff = typer.Typer(help="Compara vintages: qué reexpresó la fuente entre cortes.")
+app.add_typer(diff, name="diff")
+
+
+def _pct(parte: int, total: int) -> str:
+    """Porcentaje que no redondea a 100% cuando sí hubo cambios.
+
+    Las reexpresiones son una fracción diminuta del total (109 celdas en 30.7 M
+    = 0.0004%). Con un decimal, "sin cambio" imprime 100.0% y el lector
+    concluye lo contrario de lo que pasó.
+    """
+    if not total:
+        return "n/a"
+    pct = 100.0 * parte / total
+    if parte != total and pct >= 99.95:
+        return f"{pct:.4f}%"
+    return f"{pct:.1f}%"
+
+
+@diff.command("sesnsp")
+def diff_sesnsp(
+    desde: Optional[str] = typer.Option(
+        None, "--desde", help="Vintage base (YYYY-MM-DD); por defecto el penúltimo."
+    ),
+    hasta: Optional[str] = typer.Option(
+        None, "--hasta", help="Vintage nuevo (YYYY-MM-DD); por defecto el más reciente."
+    ),
+    processed_root: Path = typer.Option(
+        revisiones_mod.PROCESSED_ROOT,
+        "--processed-root",
+        help="Raíz de las tablas procesadas.",
+    ),
+) -> None:
+    """Incidencia municipal: qué cambió entre dos vintages ya transformados."""
+    disponibles = revisiones_mod.available_vintages(processed_root)
+    if desde is None or hasta is None:
+        if len(disponibles) < 2:
+            typer.secho(
+                f"Se necesitan dos vintages transformados y hay {len(disponibles)}"
+                f"{' (' + ', '.join(disponibles) + ')' if disponibles else ''}.\n"
+                "Captura un corte fresco con `observatorio ingest sesnsp --file "
+                "<archivo>` y transfórmalo. Un vintage no capturado no se puede "
+                "reconstruir después.",
+                fg=typer.colors.YELLOW,
+            )
+            raise typer.Exit(1)
+        hasta = hasta or disponibles[-1]
+        desde = desde or disponibles[-2]
+
+    try:
+        r = revisiones_mod.diff_vintages(desde, hasta, processed_root=processed_root)
+    except (FileNotFoundError, ValueError) as error:
+        typer.secho(str(error), fg=typer.colors.RED)
+        raise typer.Exit(1)
+
+    typer.echo(f"Revisiones del SESNSP: {r.desde} → {r.hasta}\n")
+    typer.echo(f"Celdas en el vintage base:  {r.celdas_desde:>12,}")
+    typer.echo(f"Celdas en el vintage nuevo: {r.celdas_hasta:>12,}")
+    typer.echo(
+        f"Sin cambio:                 {r.sin_cambio:>12,}  "
+        f"({_pct(r.sin_cambio, r.celdas_desde)})"
+    )
+    typer.secho(f"Cambiadas:                  {r.cambiadas:>12,}", fg=typer.colors.YELLOW)
+    typer.secho(f"Nuevas:                     {r.nuevas:>12,}", fg=typer.colors.YELLOW)
+    typer.secho(
+        f"Desaparecidas:              {r.desaparecidas:>12,}", fg=typer.colors.YELLOW
+    )
+    typer.echo(f"\nCambio neto en el total:    {r.delta_total:>+12,} hechos")
+
+    if r.por_anio.height:
+        typer.echo("\nAños más reexpresados:")
+        for fila in r.por_anio.head(revisiones_mod.TOP_N).to_dicts():
+            typer.echo(
+                f"  {fila['anio']}  {fila['delta']:>+8,}  ({fila['celdas']:,} celdas)"
+            )
+    if r.por_entidad.height:
+        typer.echo("\nEntidades más reexpresadas:")
+        for fila in r.por_entidad.head(revisiones_mod.TOP_N).to_dicts():
+            typer.echo(
+                f"  {fila['entidad']:<24} {fila['delta']:>+8,}  "
+                f"({fila['celdas']:,} celdas)"
+            )
+
+    typer.echo(f"\nTabla de revisiones: {r.revisions_path} ({r.revisions_rows:,} filas)")
+    if r.revisions_rows == 0:
+        typer.echo("La fuente no reexpresó nada entre estos dos vintages.")
 
 
 if __name__ == "__main__":

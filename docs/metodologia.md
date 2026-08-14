@@ -109,8 +109,33 @@ cambiar cifras de todo el histórico. El pipeline lo maneja así:
   URL, timestamp, tamaño). Nada se sobreescribe jamás.
 - Toda tabla procesada lleva su columna `vintage`, de modo que cualquier cifra
   publicada traza hasta el archivo fuente exacto del que salió.
-- `[PENDIENTE]` — política de detección y alerta de revisiones grandes entre
-  vintages consecutivos.
+- La reexpresión se **mide**, con `observatorio diff sesnsp --desde <A>
+  --hasta <B>`. El comando compara dos tablas de hechos ya procesadas al grano
+  de celda (`municipio_clave × fecha × subtipo × modalidad`) y escribe una
+  tabla de revisiones bajo `data/processed/sesnsp/revisiones/`.
+
+  Tres reglas lo mantienen honesto:
+
+  1. **Comparar, nunca corregir.** Una revisión es un hecho nuevo, no un
+     arreglo de la tabla anterior; ninguna tabla de hechos se modifica.
+  2. **Solo lee tablas procesadas**; no descarga nada.
+  3. **Tres clases separadas** — `cambiada`, `nueva`, `desaparecida`. Una celda
+     que la fuente borra es un evento distinto de una que cambia de valor.
+     Sumarlas esconde justo lo que interesa. Por la misma razón la tabla
+     conserva `conteo_antes` nulo para una celda nueva: "no existía" y "existía
+     en cero" son afirmaciones distintas.
+
+- `[PENDIENTE]` — umbral a partir del cual una reexpresión amerita alerta, y
+  publicación periódica de la serie de revisiones. Requiere ≥2 vintages para
+  calibrarse con datos reales.
+
+**Por qué esto importa más de lo que parece.** Los tableros del dominio
+muestran la cifra vigente y pisan la de ayer, así que estructuralmente no
+pueden responder "¿qué decía la cifra oficial de marzo de 2024 en marzo de
+2024?". Los snapshots inmutables por vintage y la columna `vintage` en cada
+fila hacen que este proyecto sí pueda. Un vintage no capturado **no es
+reconstruible después**: cuando el SESNSP publica el corte siguiente, lo que
+decía el anterior se pierde salvo que alguien lo haya guardado.
 
 **Anomalías conocidas en la fuente.** Los valores publicados se conservan tal
 cual en las tablas de hechos — fidelidad a la fuente — incluso cuando son

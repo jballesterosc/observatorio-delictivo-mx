@@ -31,7 +31,7 @@ empieza por aquí — la lista se actualiza sola conforme se agregan fuentes.
 
 ---
 
-## Los dos comandos que usarás siempre
+## Los comandos que usarás siempre
 
 ### 1. Descargar datos — `ingest`
 
@@ -76,6 +76,23 @@ pipeline paró a propósito para que lo revises. Eso es el sistema funcionando,
 no fallando.
 
 **Atajo equivalente:** `make transform`.
+
+### 3. Descargar defunciones del INEGI — `ingest inegi-edr`
+
+```bash
+uv run observatorio ingest inegi-edr
+```
+
+Baja las defunciones registradas del INEGI. Cada edición es un año. Cada
+edición queda en su propia carpeta bajo `data/raw/inegi_edr/`, con su
+manifiesto.
+
+- Una sola edición: `uv run observatorio ingest inegi-edr --edicion 2024`.
+- Un rango: `uv run observatorio ingest inegi-edr --desde 2020`.
+
+Estas cifras son la otra mitad de la comparación de homicidios. El SESNSP
+cuenta carpetas de investigación. El INEGI cuenta defunciones. No son lo mismo,
+y el proyecto nunca las suma.
 
 ---
 
@@ -126,12 +143,85 @@ leerlo, es solo texto.
 
 ---
 
+### 4. Ver qué cambió la fuente — `diff`
+
+```bash
+uv run observatorio diff sesnsp
+```
+
+El SESNSP reescribe su histórico completo cada mes: el corte de hoy puede
+cambiar cifras de 2015. Este comando compara dos vintages y te dice qué se
+movió.
+
+Sin opciones compara los dos vintages más recientes. Para elegirlos a mano:
+
+```bash
+uv run observatorio diff sesnsp --desde 2026-07-09 --hasta 2026-09-15
+```
+
+Verás algo así:
+
+```
+Celdas en el vintage base:    30,755,928
+Sin cambio:                   30,701,204  (99.8%)
+Cambiadas:                        54,120
+Nuevas:                              604
+Desaparecidas:                         0
+
+Cambio neto en el total:          +1,842 hechos
+
+Años más reexpresados:
+  2025    +1,510  (12,043 celdas)
+```
+
+Separa tres cosas a propósito: una celda que **cambia** de valor, una celda
+**nueva**, y una que **desaparece**. Son eventos distintos y sumarlos esconde
+lo interesante.
+
+El detalle completo queda en un parquet bajo
+`data/processed/sesnsp/revisiones/`, con una fila por celda revisada.
+
+**Este comando nunca modifica una tabla de hechos.** Una revisión es un dato
+nuevo, no una corrección del pasado.
+
+> **Necesitas dos vintages.** Con uno solo, el comando te lo dice y para. Y
+> ojo: un vintage que no capturaste **no se puede reconstruir después**. Cuando
+> el SESNSP publica el corte siguiente, lo que decía el anterior se pierde.
+> Por eso conviene bajar un corte cada mes, aunque no lo uses ese día.
+
+---
+
+## Cuando la descarga automática falla
+
+El catálogo del gobierno (CKAN) devuelve 403 desde el 2026-08-13. La ingesta lo
+detecta sola y usa un plan B: arma el nombre del archivo y lo busca directo.
+Verás un aviso amarillo. No es un error.
+
+El plan B tiene un límite. Encuentra el corte más nuevo que existe, no el que
+el catálogo declara vigente. El manifiesto anota la diferencia.
+
+**El espejo automático va meses atrás.** Al 2026-08-13 sigue en el corte
+dic-2025. Para un corte fresco, hazlo a mano:
+
+1. Abre la página oficial del SESNSP en un navegador.
+2. Descarga el archivo de incidencia municipal.
+3. Guárdalo como snapshot:
+
+```bash
+uv run observatorio ingest sesnsp --file ~/Descargas/<archivo>
+```
+
+Entra por el mismo camino de hash y manifiesto. Es un vintage de primera clase.
+
+---
+
 ## Flujo típico de trabajo
 
 ```bash
 uv run observatorio ingest sesnsp      # 1. bajar datos frescos
 uv run observatorio transform sesnsp   # 2. procesar y validar
-duckdb                                  # 3. mirar la tabla resultante
+uv run observatorio diff sesnsp        # 3. ver qué reexpresó la fuente
+duckdb                                  # 4. mirar la tabla resultante
 ```
 
 Eso es todo. La complejidad real está sellada detrás de estos comandos — por
