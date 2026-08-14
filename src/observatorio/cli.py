@@ -34,6 +34,15 @@ def ingest_sesnsp(
             "Es la única vía a cortes más nuevos que el espejo automatizable."
         ),
     ),
+    url: Optional[str] = typer.Option(
+        None,
+        "--url",
+        help=(
+            "Con --file: de dónde salió el archivo. Queda en el manifiesto "
+            "marcado como declarado por el operador, no como descarga "
+            "verificada. Sin esto, un vintage manual pierde su origen."
+        ),
+    ),
     raw_root: Path = typer.Option(
         ingestion_base.RAW_ROOT,
         "--raw-root",
@@ -41,7 +50,15 @@ def ingest_sesnsp(
     ),
 ) -> None:
     """Incidencia delictiva municipal (nueva metodología)."""
-    sesnsp.ingest(manual_file=file, raw_root=raw_root)
+    if url is not None and file is None:
+        typer.secho(
+            "--url solo aplica junto con --file: describe el origen de un "
+            "archivo tomado a mano. Las descargas automáticas registran su "
+            "URL solas.",
+            fg=typer.colors.RED,
+        )
+        raise typer.Exit(1)
+    sesnsp.ingest(manual_file=file, raw_root=raw_root, source_url=url)
 
 
 @ingest.command("inegi-edr")

@@ -195,6 +195,7 @@ def ingest(
     manual_file: Path | None = None,
     raw_root: Path = base.RAW_ROOT,
     today: date | None = None,
+    source_url: str | None = None,
 ) -> base.Snapshot:
     """Descarga (o toma de ``manual_file``) y fija un snapshot inmutable."""
     today = today or date.today()
@@ -207,7 +208,13 @@ def ingest(
             move = False
             manifest_fields: dict = {
                 "method": "manual",
-                "url": None,
+                "url": source_url,
+                # Una URL tecleada por una persona es una *declaración*, no una
+                # descarga verificada: nadie comprobó que esos bytes vinieran
+                # de ahí. Marcarla distingue "de aquí lo bajamos" de "esto es
+                # lo que el operador dice". Sin la marca, un manifiesto manual
+                # se leería después con la misma fuerza que uno resuelto.
+                "url_declared_by": "operador" if source_url else None,
                 "original_path": str(manual_file.resolve()),
             }
             typer.echo(f"Snapshoteando archivo manual: {filename}")

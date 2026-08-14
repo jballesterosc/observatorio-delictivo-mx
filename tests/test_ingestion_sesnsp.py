@@ -140,3 +140,34 @@ def test_parse_cut_no_confunde_corte_de_datos_con_edicion(filename, cut, edition
     """El corte de datos y la edición que lo publica son fechas distintas."""
     assert sesnsp.parse_cut(filename) == cut
     assert sesnsp.parse_edition(filename) == edition
+
+
+def test_ingest_manual_registra_url_declarada(tmp_path):
+    """Una URL de ingesta manual es declaración del operador, no descarga verificada."""
+    raw_root = tmp_path / "raw"
+    manual = tmp_path / "IDM_NM_dic25.csv"
+    manual.write_bytes(b"a,b\n1,2\n")
+
+    snap = sesnsp.ingest(
+        manual_file=manual,
+        raw_root=raw_root,
+        today=date(2026, 8, 13),
+        source_url="https://example.gob.mx/archivo.zip",
+    )
+
+    manifest = json.loads(snap.manifest_path.read_text())
+    assert manifest["method"] == "manual"
+    assert manifest["url"] == "https://example.gob.mx/archivo.zip"
+    assert manifest["url_declared_by"] == "operador"
+
+
+def test_ingest_manual_sin_url_no_finge_origen(tmp_path):
+    raw_root = tmp_path / "raw"
+    manual = tmp_path / "IDM_NM_dic25.csv"
+    manual.write_bytes(b"a,b\n3,4\n")
+
+    snap = sesnsp.ingest(manual_file=manual, raw_root=raw_root, today=date(2026, 8, 13))
+
+    manifest = json.loads(snap.manifest_path.read_text())
+    assert manifest["url"] is None
+    assert manifest["url_declared_by"] is None

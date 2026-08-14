@@ -15,6 +15,41 @@
 | Catálogo datos.gob.mx (CKAN 2.11) | `https://www.datos.gob.mx/api/3/action/package_show?id=incidencia_delictiva` | **403 Forbidden desde 2026-08-13** (todo el API, incluido `site_read`). Funcionaba el 2026-07-09. |
 | Archivo directo | `https://repodatos.atdt.gob.mx/api_update/sesnsp/incidencia_delictiva/IDM_NM_<mmmYY>.csv` | Descarga directa sin challenge; **sigue respondiendo 200** (verificado 2026-08-13). El nombre incorpora el corte (p. ej. `IDM_NM_dic25.csv`). Es el fallback vigente. |
 
+### La página oficial migró a SharePoint (verificado 2026-08-13)
+
+`gob.mx` ya no sirve los archivos: enlaza a **OneDrive personal**
+(`sspcgob-my.sharepoint.com/.../personal/cni_sspc_gob_mx/...`). No pide
+cuenta, pero los enlaces llevan un token `?e=` y **no son URLs durables**: un
+manifiesto no puede citarlas como origen estable. Refuerza §8.1.
+
+La descarga municipal vigente es `Municipal-Delitos-2015-2025_jun2026.zip`
+(126 MB comprimido, ~575 MB de contenido, 13 archivos):
+
+- un `.xlsx` por año (`2015.xlsx` … `2025_jun26.xlsx`, 14–19 MB cada uno);
+- el CSV consolidado de siempre,
+  `Municipal-Delitos - (2015-2025) dic25_corte_jun26.csv` (361 MB) — **este
+  es el que consume el pipeline**;
+- `1. PARA_EVITAR_ERRORES_ANTES_DE_SU_USO.pdf`.
+
+**Dos fechas en un nombre, y una trampa de vocabulario.** Este proyecto usa
+"corte" para *hasta dónde llegan los datos*; el SESNSP lo usa en sus nombres
+de archivo para *qué edición los publica*. En
+`... dic25_corte_jun26.csv` los datos llegan a dic-2025 y la edición es
+jun-2026. Leer la segunda como `data_cut` afirma seis meses inexistentes. El
+parser descarta el sufijo `_corte_<mmmYY>` antes de buscar el corte y guarda
+la edición aparte (`parse_edition`); el manifiesto lleva `data_cut` y
+`edition`. **Dos vintages con igual `data_cut` y distinta `edition` son el par
+que delata una reexpresión.**
+
+Nota: la edición jun-2026 del CSV consolidado **sigue llegando solo hasta
+dic-2025**. Los meses ene–jun 2026 viven en un archivo aparte, con otro
+formato. La advertencia de rezago de la ingesta es correcta, no un falso
+positivo.
+
+Origen del vintage `2026-08-13` (no está en su manifiesto porque una ingesta
+manual no verifica URLs; ver `--url`): el ZIP anterior, enlazado desde la
+página oficial el 2026-08-13.
+
 ### Fallback por sondeo (vigente desde 2026-08-13)
 
 Con el CKAN bloqueado no hay listado que consultar, así que la ingesta
