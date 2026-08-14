@@ -48,15 +48,48 @@ _CUT_RE = re.compile(
     r"(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)[-_ ]?(\d{2})\.(csv|zip)$",
     re.IGNORECASE,
 )
+# Choque de terminología, y es una trampa real. Este proyecto usa "corte" para
+# *hasta qué mes llegan los datos*. El SESNSP usa "corte" en sus nombres de
+# archivo para *qué edición los publica*. Así, en
+# ``... dic25_corte_jun26.csv`` conviven dos fechas: los datos llegan a
+# dic-2025 y la edición que los publica es jun-2026. Leer la segunda como
+# ``data_cut`` afirma seis meses de datos que no existen, y esa afirmación
+# quedaría congelada en un manifiesto inmutable.
+_EDITION_RE = re.compile(
+    r"[-_ ]corte[-_ ](ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)[-_ ]?(\d{2})"
+    r"\.(csv|zip)$",
+    re.IGNORECASE,
+)
+
+
+def parse_edition(filename: str) -> str | None:
+    """Extrae la **edición de publicación** (``YYYY-MM``) del nombre, si la trae.
+
+    Es el sufijo ``_corte_<mmmYY>`` que usa la página oficial. Regresa ``None``
+    cuando el nombre no lo lleva (p. ej. los del espejo CKAN).
+    """
+    match = _EDITION_RE.search(filename)
+    if match is None:
+        return None
+    return f"20{match.group(2)}-{_MONTHS[match.group(1).lower()]:02d}"
 
 
 def parse_cut(filename: str) -> str | None:
-    """Extrae el corte de datos (``YYYY-MM``) del nombre de archivo del SESNSP.
+    """Extrae el corte de datos (``YYYY-MM``): hasta qué mes llegan los datos.
 
     Tanto el espejo CKAN (``IDM_NM_dic25.csv``) como la página oficial
     (``Municipal-Delitos-...-may26.zip``) terminan en mes abreviado + año de
-    dos dígitos. Regresa ``None`` si el patrón no aparece.
+    dos dígitos.
+
+    Si el nombre trae el sufijo de edición ``_corte_<mmmYY>``, se descarta
+    **antes** de buscar el corte: en ``... dic25_corte_jun26.csv`` el corte de
+    datos es dic-2025, no jun-2026. Ver ``_EDITION_RE``.
+
+    Regresa ``None`` si el patrón no aparece.
     """
+    edition = _EDITION_RE.search(filename)
+    if edition is not None:
+        filename = filename[: edition.start()] + f".{edition.group(3)}"
     match = _CUT_RE.search(filename)
     if match is None:
         return None
@@ -228,8 +261,17 @@ def ingest(
                 manifest_fields["probed_cuts"] = resolved["probed_cuts"]
 
         cut = parse_cut(filename)
+        edition = parse_edition(filename)
         encoding = base.detect_text_encoding(staged)
-        manifest_fields.update({"data_cut": cut, "encoding_detected": encoding})
+        manifest_fields.update(
+            {
+                "data_cut": cut,
+                # Dos vintages con el mismo `data_cut` y distinta `edition` son
+                # justamente el par que revela una reexpresión.
+                "edition": edition,
+                "encoding_detected": encoding,
+            }
+        )
 
         snapshot = base.write_snapshot(
             SOURCE,

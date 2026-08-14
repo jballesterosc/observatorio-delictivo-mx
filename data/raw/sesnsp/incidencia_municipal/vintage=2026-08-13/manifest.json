@@ -1,0 +1,14 @@
+{
+  "source": "sesnsp/incidencia_municipal",
+  "vintage": "2026-08-13",
+  "filename": "Municipal-Delitos - (2015-2025) dic25_corte_jun26.csv",
+  "size_bytes": 378855302,
+  "sha256": "61559046451c559631e8a99ed2f52e1951f6ddffb57ce25357643fd829fd0744",
+  "snapshotted_at": "2026-08-14T03:06:54+00:00",
+  "method": "manual",
+  "url": null,
+  "original_path": "/Users/jayballesteros/Downloads/sesnsp_jun26/Municipal-Delitos - (2015-2025) dic25_corte_jun26.csv",
+  "data_cut": "2025-12",
+  "edition": "2026-06",
+  "encoding_detected": "latin-1"
+}

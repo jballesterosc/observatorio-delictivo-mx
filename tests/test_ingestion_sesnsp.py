@@ -123,3 +123,20 @@ def test_resolve_via_repodatos_acotado_y_con_salida_util():
     with pytest.raises(RuntimeError, match="--file"):
         sesnsp.resolve_via_repodatos(client, date(2026, 8, 13), max_back=6)
     assert len(client.seen) == 6  # termina aunque no exista ninguno
+
+
+@pytest.mark.parametrize(
+    ("filename", "cut", "edition"),
+    [
+        # el caso real de la página oficial: dos fechas en un mismo nombre
+        ("Municipal-Delitos - (2015-2025) dic25_corte_jun26.csv", "2025-12", "2026-06"),
+        # el espejo CKAN no trae sufijo de edición
+        ("IDM_NM_dic25.csv", "2025-12", None),
+        ("Municipal-Delitos-2015-2026_may26.zip", "2026-05", None),
+        ("Municipal-Delitos_ene24_corte_dic25.zip", "2024-01", "2025-12"),
+    ],
+)
+def test_parse_cut_no_confunde_corte_de_datos_con_edicion(filename, cut, edition):
+    """El corte de datos y la edición que lo publica son fechas distintas."""
+    assert sesnsp.parse_cut(filename) == cut
+    assert sesnsp.parse_edition(filename) == edition
