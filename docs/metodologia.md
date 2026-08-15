@@ -33,6 +33,14 @@ Cada fuente mide un fenómeno distinto y **no son intercambiables**:
 
 Las fichas técnicas por fuente viven en [`docs/fuentes/`](fuentes/).
 
+**Estado de ENVIPE (2026-08-15): sin ficha, sin ingesta.** Solo aparece en
+esta tabla y en el README. Vale registrar, porque condiciona lo que el
+proyecto puede comparar en confianza institucional: el módulo de percepción
+de ENVIPE incluye **confianza en instituciones de seguridad y justicia**
+desglosada por corporación (policía municipal, estatal, Guardia Nacional,
+ministerio público, jueces...), no un solo índice genérico. No se investigó la vía de descarga ni se propuso diseño de ingesta —
+corresponde a una conversación aparte con el equipo.
+
 ## 3. Crosswalk de categorías delictivas
 
 `[PENDIENTE]` — Enfoque general ya definido:

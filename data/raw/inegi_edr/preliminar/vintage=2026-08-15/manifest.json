@@ -1,0 +1,16 @@
+{
+  "source": "inegi_edr/preliminar",
+  "vintage": "2026-08-15",
+  "filename": "EDR2025_RR.pdf",
+  "size_bytes": 1124903,
+  "sha256": "7b8ae91e96269d457cd2ab5deeb3aa829a97e5f34562c501ab60cecc948953e2",
+  "snapshotted_at": "2026-08-15T20:18:45+00:00",
+  "method": "manual_browser",
+  "url": "https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/edr/EDR2025_RR.pdf",
+  "edicion_estadistica": 2025,
+  "naturaleza": "preliminar",
+  "nota": "Reporte de resultados 29/26, publicado 2026-08-07. Cifras PRELIMINARES a nivel nacional y estatal (agregados, no microdatos). INEGI declara explicitamente que homicidios (agresiones) esta sujeto a proceso de confronta con la Secretaria de Salud antes de la cifra definitiva, a publicarse en noviembre de 2026.",
+  "proxima_publicacion_definitiva": "2026-11",
+  "cifra_nacional_homicidios_2025_preliminar": 27989,
+  "tasa_nacional_homicidios_2025_preliminar": 21.4
+}

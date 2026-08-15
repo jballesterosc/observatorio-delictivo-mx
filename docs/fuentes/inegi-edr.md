@@ -6,6 +6,10 @@
 - **Geografía**: municipal (con localidad), en tres variantes: registro
   (`_regis`), residencia (`_resid`) y **ocurrencia** (`_ocurr`).
 - **Cobertura temporal**: datos abiertos CSV 2012–2024; microdatos DBF desde 1990.
+  **No existe edición 2025 de microdatos** (verificado 2026-08-15 contra el API
+  de `descargaMasiva` **y** contra la pestaña "Datos abiertos" del sitio
+  oficial — coinciden). Ver "Cifras preliminares 2025" abajo: lo que sí existe
+  es un reporte agregado, no microdatos.
 - **Naturaleza**: una fila por defunción registrada (registros
   vitales/forenses). Rol en el pipeline: la mitad INEGI de la conciliación de
   homicidios SESNSP↔INEGI (rasgo distintivo del proyecto).
@@ -33,6 +37,75 @@ Que existan **dos** vías de identificación —`tipo_defun=2` y el rango CIE-10
 es una ventaja, no una ambigüedad: coinciden en la edición 2023 y su
 divergencia en otra edición sería señal de problema de datos. La
 transformación debe calcular ambas y comparar, no elegir una a ciegas.
+
+## Cifras preliminares 2025 (publicadas 2026-08-07)
+
+El 2026-08-07 el INEGI publicó *Estadísticas de Defunciones Registradas (EDR)
+2025* — un **reporte agregado en PDF** (Sala de Prensa, "Reporte de
+resultados 29/26"), no microdatos. Snapshoteado como
+`data/raw/inegi_edr/preliminar/vintage=2026-08-15/EDR2025_RR.pdf`.
+
+**Advertencia del propio INEGI, sin parafrasear (p. 4):** *"Para la
+estadística definitiva, a publicarse en noviembre de 2026, se realizarán
+confrontas con la SS para cuatro grupos de defunciones: maternas, de menores
+de 5 años, **por agresiones (presuntos homicidios)** y las provocadas por
+causas sujetas a vigilancia epidemiológica."* Los homicidios están nombrados
+explícitamente entre lo que va a cambiar. Cualquier cifra de este reporte
+usada en análisis debe marcarse **preliminar, sujeta a revisión en noviembre
+2026** — no es un detalle técnico, es la razón por la que este documento
+merece snapshot inmutable ahora: es la única forma de medir después qué tanto
+corrigió la confronta.
+
+Cifra nacional de homicidios (agresiones), 2025 preliminar: **27,989**
+defunciones, tasa de **21.4** por 100,000 — por debajo de la tasa 2024
+definitiva (25.8). Serie completa 2016–2025 (nacional, `tipo_defun=2`):
+
+| Año | Homicidios | Tasa /100k |
+| --- | ---: | ---: |
+| 2016 | 24,559 | 19.9 |
+| 2017 | 32,079 | 25.7 |
+| 2018 | 36,685 | 29.1 |
+| 2019 | 36,661 | 28.8 |
+| 2020 | 36,773 | 29.1 |
+| 2021 | 35,700 | 28.0 |
+| 2022 | 33,287 | 25.9 |
+| 2023 | 32,252 | 24.9 |
+| 2024 | 33,550 | 25.8 |
+| 2025 | **27,989** (preliminar) | **21.4** (preliminar) |
+
+87.5% hombres, 11.3% mujeres. Arma de fuego: 70.8% de los casos. Grupo de edad
+más afectado: 25–34 años (28.2%). El reporte también da homicidios por
+**entidad federativa de registro** (no municipal, no microdatos) — el top:
+Guanajuato (3,249), México (2,575), Chihuahua (2,106), Baja California
+(2,095), Sinaloa (1,805).
+
+**Límite duro para este proyecto**: es agregado estatal, no microdatos
+municipales. No permite unir contra el SESNSP a nivel de celda como hace
+`transform/revisiones.py` con los vintages del SESNSP — sirve como contexto
+nacional y como el primer término de una futura comparación
+preliminar-vs-definitiva, no como insumo de la conciliación municipal
+(que sigue esperando la edición 2025 completa, ~noviembre 2026).
+
+## Reexpresión detectada en edición 2022 (nota oficial, 21 de julio de 2026)
+
+El propio sitio de INEGI declara: *"El 21 de julio de 2026 se reemplazó la
+carpeta del conjunto de datos de 2022, debido a que se actualizó el nemónico
+de la variable Tipo de defunción (presunto) en el Diccionario de datos, así
+como los elementos del catálogo `presunta_defuncion_violenta`."*
+
+Nuestro snapshot original de la edición 2022 es del **2026-07-09** — anterior
+a ese reemplazo. Re-ingerido el 2026-08-15
+(`observatorio ingest inegi-edr --edicion 2022`); el hash cambió, confirmando
+que los bytes son distintos:
+
+| Vintage | sha256 (prefijo) | Tamaño |
+| --- | --- | --- |
+| 2026-07-09 (pre-corrección) | `bd6b76a3…` | 32,132,690 B |
+| 2026-08-15 (post-corrección) | `b2e1ebad…` | 31,589,565 B |
+
+Ambos vintages se conservan — es exactamente el par que un futuro `diff`
+análogo al de SESNSP necesitaría para medir qué cambió el catálogo, no solo
+que cambió.
 
 ## Vías de acceso (inspeccionadas 2026-07-09)
 
