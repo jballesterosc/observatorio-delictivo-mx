@@ -90,14 +90,38 @@ no puede ser literalmente cierto (ver anomalías conocidas, §7) — evidencia
 concreta de que las cifras del SESNSP son artefactos administrativos, no
 verdad de campo.
 
-Por documentar:
+**Resuelto (2026-08-15), tras inspeccionar los snapshots de la EDR:**
 
-- Definición exacta de ambas series y sus unidades.
-- Método de comparación (nivel geográfico, ventana temporal, tratamiento del
-  rezago de registro del INEGI).
-- Métricas de divergencia publicadas y su interpretación.
-- Reglas de cuándo la divergencia es señal de problema de datos vs. diferencia
-  metodológica esperada.
+- **Definición de cada serie.** SESNSP: subtipo `Homicidio doloso` de su propia
+  taxonomía. INEGI: `tipo_defun=2` ("Homicidio (Agresión)") y/o CIE-10
+  X850–Y099. Ambas son clasificaciones **nativas y oficiales** de su fuente, de
+  modo que la comparación no depende de armonizar taxonomías: no hace falta
+  poblar `crosswalks/delitos.csv` para este capítulo. Sí hace falta registrar
+  la selección de códigos de INEGI como filas del crosswalk, con su
+  `nivel_union` y `confianza`.
+- **Insumos disponibles.** Los microdatos traen fecha de ocurrencia
+  (`anio_ocur`, `mes_ocurr`) *y* de registro (`anio_regis`, `mes_regis`), más
+  las tres variantes geográficas (`_ocurr`, `_regis`, `_resid`). El rezago de
+  registro puede tratarse con propiedad, no aproximarse.
+- **La conciliación no depende de CONAPO ni de ADR-002**: compara conteos
+  contra conteos. Las tasas son una presentación posterior.
+
+**Pendiente, y en este orden:**
+
+1. **ADR-003 — año de ocurrencia vs. año de registro.** Es la decisión central
+   y determina el grano de la tabla, así que se toma **antes** de escribir el
+   transform. Ver la rareza 1 de la [ficha EDR](fuentes/inegi-edr.md): de los
+   32,252 homicidios registrados en 2023, 30,905 ocurrieron ese año y el resto
+   arrastra una cola de décadas, con 156 de año desconocido.
+2. Módulo de transformación de la EDR (la única pieza de código faltante).
+3. Métricas de divergencia publicadas y su interpretación.
+4. Reglas de cuándo la divergencia es señal de problema de datos vs. diferencia
+   metodológica esperada.
+
+**Límite que el capítulo debe declarar.** Una edición contiene defunciones
+registradas en ese año, así que el año de ocurrencia más reciente siempre viene
+subcontado. Con ediciones 2022–2024 y el SESNSP hasta dic-2025, la conciliación
+va estructuralmente un año o más atrás que la incidencia.
 
 ## 7. Revisiones retroactivas y vintages
 

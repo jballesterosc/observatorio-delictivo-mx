@@ -17,6 +17,23 @@ homicidio (confirmado contra la nota oficial de INEGI en la página del
 programa; en la edición 2023: 32,252 registros, todos con `tipo_defun=2`).
 `par_agre` y `vio_fami` permiten desagregar violencia familiar.
 
+Catálogo `tipo_defun` completo (`catalogos/presunta_defuncion_violenta.csv`,
+leído de la edición 2023 el 2026-08-15):
+
+| CVE | Descripción |
+| --- | --- |
+| 1 | Accidente |
+| 2 | **Homicidio (Agresión)** |
+| 3 | Suicidio (Lesión autoinfligida) |
+| 4 | Enfermedad (Muerte natural) |
+| 5 | Intervención legal *(así, con la errata de INEGI: "legale")* |
+| 9 | Se ignora |
+
+Que existan **dos** vías de identificación —`tipo_defun=2` y el rango CIE-10—
+es una ventaja, no una ambigüedad: coinciden en la edición 2023 y su
+divergencia en otra edición sería señal de problema de datos. La
+transformación debe calcular ambas y comparar, no elegir una a ciegas.
+
 ## Vías de acceso (inspeccionadas 2026-07-09)
 
 **Advertencia primero — soft-404s**: INEGI responde HTTP **200 con una página
@@ -88,6 +105,42 @@ disciplina corte-vs-vintage. Las ediciones cuyos bytes ya existen en un
 vintage previo se omiten (no se duplican snapshots idénticos); INEGI **sí
 reexpresa ediciones pasadas** (publica un registro de actualizaciones
 2002–2020), y cuando eso pase el hash cambia y se crea un vintage nuevo.
+
+## Qué bloquea la conciliación, y qué no (revisado 2026-08-15)
+
+Registrado porque el grafo de dependencias del proyecto se leía peor de lo que
+es, y eso distorsiona la priorización.
+
+**No la bloquea:**
+
+- **`crosswalks/delitos.csv` poblado.** La conciliación de homicidios no
+  necesita armonizar las 55 categorías del SESNSP contra nada. Compara una
+  categoría bien definida de cada fuente: `Homicidio doloso` (subtipo nativo
+  del SESNSP) contra `tipo_defun=2` / CIE-10 X850–Y099 (clasificación oficial
+  de INEGI). Lo que sí hace falta es **dejar por escrito esa selección de
+  códigos**, y su lugar natural son unas pocas filas del crosswalk
+  (`fuente=inegi_defunciones`, con su `nivel_union` y `confianza`) — un puñado
+  de filas, no el catálogo completo.
+- **CONAPO y ADR-002.** La conciliación compara conteos contra conteos. Los
+  denominadores solo hacen falta para expresarla en tasas, que es una
+  presentación posterior, no la comparación.
+
+**Sí la bloquea:**
+
+- **Un módulo de transformación para la EDR.** Hoy solo hay snapshots crudos:
+  el ZIP se conserva verbatim y nadie lo ha parseado. Es la única pieza de
+  código faltante.
+- **Una decisión metodológica previa** (ver rareza 1 abajo): año de ocurrencia
+  vs. año de registro. Determina el grano al que se construye la tabla, así
+  que se decide **antes** de escribir el transform, no después.
+
+**Límite estructural, no defecto.** Una edición N contiene defunciones
+*registradas* en el año N. El año de ocurrencia más reciente siempre viene
+subcontado, porque sus registros tardíos caen en ediciones posteriores. Con
+las ediciones 2022–2024 en mano, el año de ocurrencia 2024 todavía se está
+llenando. Además el SESNSP llega a dic-2025 y la EDR a la edición 2024: **el
+capítulo de conciliación siempre irá un año o más atrás que el de incidencia.**
+Es una propiedad de las fuentes; comunicarla es parte del método.
 
 ## Rarezas conocidas — decisiones diferidas a la transformación
 
