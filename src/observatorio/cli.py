@@ -6,7 +6,7 @@ from typing import Optional
 import typer
 
 from observatorio.ingestion import base as ingestion_base
-from observatorio.ingestion import inegi_edr, sesnsp
+from observatorio.ingestion import conapo, inegi_edr, sesnsp
 from observatorio.transform import revisiones as revisiones_mod
 from observatorio.transform import sesnsp as sesnsp_transform
 from observatorio.validate.sesnsp import ValidationError
@@ -88,6 +88,50 @@ def ingest_inegi_edr(
 ) -> None:
     """Defunciones registradas INEGI (EDR), datos abiertos CSV por edición."""
     inegi_edr.ingest(desde=desde, edicion=edicion, manual_file=file, raw_root=raw_root)
+
+
+@ingest.command("conapo")
+def ingest_conapo(
+    file: Path = typer.Option(
+        ...,
+        "--file",
+        exists=True,
+        dir_okay=False,
+        readable=True,
+        help=(
+            "Archivo descargado a mano desde el catálogo CONAPO en "
+            "datos.gob.mx. Sin vía automática: el sitio corre un WAF de "
+            "Akamai que bloquea a cualquier cliente sin User-Agent de "
+            "navegador (verificado 2026-08-25), y este proyecto no "
+            "automatiza rodeos de controles anti-bot — ver el docstring de "
+            "observatorio.ingestion.conapo."
+        ),
+    ),
+    resource: Optional[str] = typer.Option(
+        None,
+        "--resource",
+        help=(
+            "A qué recurso corresponde el archivo "
+            f"({sorted(conapo.RESOURCES)}). Si el nombre lo delata "
+            "(p. ej. contiene 'pobproy_quinq1') se infiere solo."
+        ),
+    ),
+    url: Optional[str] = typer.Option(
+        None,
+        "--url",
+        help=(
+            "De dónde salió el archivo. Queda en el manifiesto marcado "
+            "como declarado por el operador, no como descarga verificada."
+        ),
+    ),
+    raw_root: Path = typer.Option(
+        ingestion_base.RAW_ROOT,
+        "--raw-root",
+        help="Raíz de los snapshots crudos.",
+    ),
+) -> None:
+    """Proyecciones de población CONAPO: denominadores municipales y estatales."""
+    conapo.ingest(manual_file=file, resource=resource, raw_root=raw_root, source_url=url)
 
 
 @transform.command("sesnsp")

@@ -68,8 +68,10 @@ corresponde a una conversación aparte con el equipo.
   artificiales en las tasas.
 - Por documentar: vintage elegido; tratamiento de municipios de población muy
   pequeña (umbral mínimo de población y/o suavizamiento para rankings).
-- Vía de descarga ya identificada: dataset `proyecciones-de-poblacion` en el
-  CKAN de datos.gob.mx (ver [ficha CONAPO](fuentes/conapo.md)).
+- Ingesta ya resuelta, solo manual (`observatorio ingest conapo --file`): el
+  dataset `proyecciones-de-poblacion` del CKAN de datos.gob.mx existe, pero el
+  sitio bloquea con un WAF a cualquier cliente que no sea un navegador (ver
+  [ficha CONAPO](fuentes/conapo.md)).
 
 ## 5. Cifra negra
 
