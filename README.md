@@ -5,27 +5,28 @@ victimización y percepción de seguridad en México.
 
 ## Por qué existe este proyecto
 
-El espacio de datos delictivos en México está lleno de dashboards y reportes,
-pero es escaso en **infraestructura reproducible y abierta**. Este proyecto
-llena ese hueco: el producto principal no es un reporte ni una gráfica, sino un
-pipeline documentado y contribuible que cualquier investigadorx, periodista o
-tomadorx de decisiones puede clonar y sobre el cual puede construir.
+México tiene muchos dashboards y reportes de datos delictivos. Le falta
+**infraestructura reproducible y abierta**. Este proyecto llena ese hueco.
 
-- El **reporte anual** de tendencias delictivas es la demostración insignia de
-  la calidad del pipeline (inspirado en el análisis anual del UChicago Crime Lab
-  para Chicago).
-- El **dashboard** (32 entidades, series mensuales/trimestrales) es el
-  subproducto que prueba que el pipeline corre de forma continua.
-- Toda decisión de diseño se optimiza para **reproducibilidad y adoptabilidad**:
-  cualquier persona debe poder clonar este repositorio y reproducir exactamente
-  nuestras cifras publicadas.
+Su producto principal no es un reporte ni una gráfica: es un pipeline
+documentado y contribuible. Cualquier investigadorx, periodista o tomadorx de
+decisiones puede clonar este pipeline y construir sobre él.
+
+- El **reporte anual** de tendencias delictivas es la demostración insignia
+  del pipeline. Toma como referencia el análisis anual del UChicago Crime Lab
+  para Chicago.
+- El **dashboard** cubre 32 entidades, con series mensuales y trimestrales.
+  Es el subproducto que prueba que el pipeline corre de forma continua.
+- Cada decisión de diseño prioriza **reproducibilidad y adoptabilidad**.
+  Cualquier persona puede clonar este repositorio y reproducir exactamente
+  las cifras publicadas.
 
 ## Fuentes de datos
 
 | Fuente | Cadencia | Geografía | Naturaleza | Rol en el pipeline |
 | --- | --- | --- | --- | --- |
 | [SESNSP — Incidencia Delictiva](https://www.gob.mx/sesnsp/acciones-y-programas/datos-abiertos-de-incidencia-delictiva) | Mensual | Municipal | Delitos denunciados | Columna vertebral del dashboard |
-| [INEGI — ENVIPE](https://www.inegi.org.mx/programas/envipe/) | Anual (sept.) | Estatal | Encuesta de victimización | Corrige la cifra negra; ancla el reporte anual |
+| [INEGI — ENVIPE](https://www.inegi.org.mx/programas/envipe/) | Anual (sept.) | Estatal | Encuesta de victimización | Corrige la cifra negra y ancla el reporte anual |
 | [INEGI — Defunciones por homicidio](https://www.inegi.org.mx/programas/mortalidad/) | Anual | Municipal | Estadísticas vitales/forenses | Conciliación contra homicidios SESNSP (rasgo distintivo) |
 | [INEGI — ENSU](https://www.inegi.org.mx/programas/ensu/) | Trimestral | Urbana | Percepción de seguridad | Serie trimestral de percepción |
 | [CONAPO — Proyecciones de población](https://www.gob.mx/conapo) | Anual | Estatal/municipal | Estimaciones de población | Denominadores de todas las tasas |
@@ -42,47 +43,51 @@ Ingesta  ──►  Transformación  ──►  Servicio
  por vintage)
 ```
 
-1. **Ingesta** (`src/observatorio/ingestion/`): un job por fuente, cada uno con
-   su propia cadencia. Descarga el archivo crudo, calcula su hash SHA-256 y lo
-   guarda como *snapshot inmutable* etiquetado con un **vintage** (fecha de
-   descarga, formato `vintage=YYYY-MM-DD`). Nunca se sobreescribe nada: el
-   SESNSP reexpresa meses anteriores y esa historia debe preservarse.
-2. **Transformación** (`src/observatorio/transform/`): normaliza a formato
-   largo (`entidad, municipio, fecha, tipo_delito, conteo, fuente, vintage`),
-   aplica el crosswalk versionado de categorías, une los denominadores de
-   CONAPO y calcula tasas por 100,000 habitantes. Aquí vive también la
-   conciliación SESNSP↔INEGI de homicidios.
-3. **Servicio** (`serving/`): el dashboard lee las tablas procesadas; el
-   reporte anual es un documento parametrizado construido desde esas mismas
+1. **Ingesta** (`src/observatorio/ingestion/`): un job por fuente, cada uno
+   con su propia cadencia. El job descarga el archivo crudo. Calcula su hash
+   SHA-256. Lo guarda como *snapshot inmutable*, marcado con un **vintage**
+   (la fecha de descarga, en formato `vintage=YYYY-MM-DD`). El pipeline nunca
+   sobreescribe un snapshot. El SESNSP reexpresa meses anteriores, y el
+   pipeline preserva esa historia completa.
+2. **Transformación** (`src/observatorio/transform/`): normaliza los datos a
+   formato largo (`entidad, municipio, fecha, tipo_delito, conteo, fuente,
+   vintage`). Aplica el crosswalk versionado de categorías delictivas. Une
+   los denominadores de CONAPO. Calcula tasas por 100,000 habitantes. Esta
+   capa también incluye la conciliación SESNSP↔INEGI de homicidios.
+3. **Servicio** (`serving/`): el dashboard lee las tablas procesadas. El
+   reporte anual es un documento parametrizado, construido desde esas mismas
    tablas.
 
 ## Compromiso: libre y gratuito
 
-Este proyecto debe poder correrse y adoptarse **sin pagar nada** — sin
-niveles de pago, licencias, ni servicios hospedados de paga, ni para quien lo
-mantiene ni para quien lo clona. Todo el stack lo cumple hoy (Python, polars,
-DuckDB, httpx, typer, pytest, certifi, Quarto, uv: software libre o de
-licencia permisiva) y **toda elección futura de dependencia o servicio se
-evalúa contra este principio**. Si una pieza deja de ser gratuita, se
-reemplaza; no se le pide dinero a quien adopta el proyecto.
+Cualquier persona puede correr y adoptar este proyecto **sin pagar nada**. No
+hay niveles de pago, licencias, ni servicios hospedados de paga. Esto aplica
+tanto a quien mantiene el proyecto como a quien lo clona.
+
+Hoy todo el stack cumple este principio: Python, polars, DuckDB, httpx,
+typer, pytest, certifi, Quarto y uv son software libre o de licencia
+permisiva. **El equipo evalúa toda elección futura de dependencia o servicio
+contra este principio.** Si una pieza deja de ser gratuita, el equipo la
+reemplaza. Nadie le pide dinero a quien adopta el proyecto.
 
 ## Contrato de reproducibilidad
 
-- **Snapshots inmutables**: cada descarga cruda se conserva con su hash y fecha
-  de descarga. `data/raw/` nunca se reescribe.
-- **Manifiestos versionados**: los archivos crudos pesados no se suben a git,
-  pero su `manifest.json` (SHA-256, URL, timestamp, tamaño) sí. Cualquiera
-  puede verificar que su descarga coincide byte por byte con nuestro vintage.
-- **Limitación conocida**: el SESNSP sobreescribe los archivos que publica, de
-  modo que la URL registrada eventualmente servirá bytes distintos a los del
-  manifiesto. Por eso un **espejo durable de vintages en Zenodo** es parte
-  requerida del contrato — no un extra opcional. Ver
+- **Snapshots inmutables**: el pipeline guarda cada descarga cruda con su
+  hash y su fecha de descarga. Nunca reescribe `data/raw/`.
+- **Manifiestos versionados**: git no incluye los archivos crudos pesados. Sí
+  incluye su `manifest.json` (SHA-256, URL, fecha, tamaño). Cualquier persona
+  puede verificar que su descarga coincide, byte por byte, con nuestro
+  vintage.
+- **Limitación conocida**: el SESNSP sobreescribe los archivos que publica.
+  Por eso, con el tiempo, la URL registrada dará bytes distintos a los del
+  manifiesto. Este proyecto necesita un **espejo durable de vintages en
+  Zenodo**. No es un extra opcional: es parte del contrato. Ver
   [`docs/metodologia.md`](docs/metodologia.md#limitaciones-conocidas) para el
   estado actual.
-- **Salidas deterministas**: mismos insumos → mismas tablas procesadas → mismas
-  cifras en el reporte.
-- **Dependencias pineadas**: `uv.lock` fija versiones exactas de todo el árbol
-  de dependencias, y `.python-version` fija el intérprete.
+- **Salidas deterministas**: mismos insumos → mismas tablas procesadas →
+  mismas cifras en el reporte.
+- **Dependencias pineadas**: `uv.lock` fija versiones exactas de todo el
+  árbol de dependencias. `.python-version` fija el intérprete.
 
 ## Inicio rápido
 
@@ -106,10 +111,10 @@ make test            # corre la suite de validación
 
 ## Cómo consumir los datos
 
-Cada tabla procesada es un archivo **parquet** bajo `data/processed/`,
-regenerable en cualquier momento desde `data/raw/` con `transform` — no hace
-falta un servidor ni una base de datos, se lee directo con DuckDB, polars o
-pandas.
+Cada tabla procesada es un archivo **parquet** bajo `data/processed/`. El
+pipeline la regenera en cualquier momento desde `data/raw/` con `transform`.
+No hace falta un servidor ni una base de datos: DuckDB, polars o pandas la
+leen directo.
 
 | Tabla | Ruta | Grano | Cómo se produce |
 | --- | --- | --- | --- |
@@ -118,19 +123,27 @@ pandas.
 | Tasas municipales | `data/processed/tasas/vintage=YYYY-MM-DD/tasas_municipal.parquet` | municipio × año × categoría | `observatorio transform tasas` |
 | Tasas estatales | `data/processed/tasas/vintage=YYYY-MM-DD/tasas_estatal.parquet` | entidad × año × categoría | `observatorio transform tasas` |
 
-Las tablas de tasas agregan a nivel **anual** (el mensual queda pendiente a
-propósito — ver [`docs/metodologia.md`](docs/metodologia.md#4-denominadores-y-tasas))
-y traen `poblacion`/`tasa` en `null`, nunca fabricados, cuando CONAPO no tiene
-denominador para ese municipio (código administrativo de SESNSP sin
-geografía real, o municipio de creación reciente que la proyección vigente
-aún no incluye) — la columna `sin_denominador_motivo` dice por qué.
+Las tablas de tasas agregan datos a nivel **anual**. El nivel mensual queda
+pendiente, a propósito (ver
+[`docs/metodologia.md`](docs/metodologia.md#4-denominadores-y-tasas)).
 
-Ejemplo con DuckDB (ajusta el vintage al que tengas en `data/processed/`;
-consulta `docs/USO.md` para la guía completa paso a paso):
+A veces CONAPO no tiene un denominador de población para un municipio. En ese
+caso, `poblacion` y `tasa` quedan en `null`. El pipeline nunca fabrica ese
+valor. Hay dos razones posibles:
+
+- el código de municipio es una cubeta administrativa de SESNSP, sin
+  geografía real, o
+- el municipio es de creación reciente, y la proyección vigente de CONAPO
+  todavía no lo incluye.
+
+La columna `sin_denominador_motivo` registra cuál de las dos aplica.
+
+Ejemplo con DuckDB. Ajusta el vintage al que tengas en `data/processed/`.
+Consulta `docs/USO.md` para la guía completa, paso a paso:
 
 ```sql
--- tasa de homicidio doloso 2025 por entidad (agrega las modalidades:
--- el grano de la tabla las trae separadas)
+-- tasa de homicidio doloso 2025 por entidad
+-- (suma las modalidades: la tabla las trae separadas por fila)
 SELECT entidad,
        sum(conteo) AS conteo,
        any_value(poblacion) AS poblacion,
@@ -142,9 +155,10 @@ ORDER BY tasa DESC
 LIMIT 10;
 ```
 
-El vintage de CONAPO usado para el denominador queda registrado en la propia
-tabla (columna `vintage_conapo`) y en `docs/decisiones/002-vintage-conapo.md`
-— cambia solo con una decisión deliberada, nunca en silencio entre corridas.
+La tabla registra el vintage de CONAPO usado para el denominador, en la
+columna `vintage_conapo`. `docs/decisiones/002-vintage-conapo.md` también lo
+registra. Este vintage cambia solo con una decisión deliberada. Nunca cambia
+en silencio entre corridas.
 
 ## Estructura del repositorio
 
@@ -163,8 +177,9 @@ tests/           pruebas
 
 ## Cómo contribuir
 
-Las contribuciones son bienvenidas y la documentación es un entregable de
-primera clase, no un pendiente. Lee [`CONTRIBUTING.md`](CONTRIBUTING.md) para:
+Las contribuciones son bienvenidas. La documentación es un entregable de
+primera clase, no un pendiente. Lee [`CONTRIBUTING.md`](CONTRIBUTING.md)
+para:
 
 - cómo montar el entorno y correr el pipeline,
 - cómo agregar una fuente nueva,
@@ -173,11 +188,21 @@ primera clase, no un pendiente. Lee [`CONTRIBUTING.md`](CONTRIBUTING.md) para:
 
 ## Estado del proyecto
 
-Ingesta: SESNSP, INEGI EDR y CONAPO tienen módulo propio y snapshots reales en
-`data/raw/`. Transformación: incidencia SESNSP (formato largo, validado),
-revisiones/reexpresiones, y tasas por 100,000 habitantes (municipal y
-estatal) están implementadas y corridas contra datos reales; la conciliación
-SESNSP↔INEGI y el crosswalk de categorías siguen sin código. El dashboard y
-el reporte anual (`serving/`) todavía no existen. Ver
-[`docs/decisiones/`](docs/decisiones/) para las decisiones de alcance
+**Ingesta**: SESNSP, INEGI EDR y CONAPO tienen cada uno su propio módulo, con
+snapshots reales en `data/raw/`.
+
+**Transformación**: el pipeline implementa tres piezas, y ya las corrió
+contra datos reales:
+
+- incidencia SESNSP, en formato largo y validado,
+- revisiones y reexpresiones,
+- tasas por 100,000 habitantes (municipal y estatal).
+
+Todavía falta código para la conciliación SESNSP↔INEGI y para el crosswalk
+de categorías.
+
+**Servicio**: el dashboard y el reporte anual (`serving/`) todavía no
+existen.
+
+Ver [`docs/decisiones/`](docs/decisiones/) para las decisiones de alcance,
 pendientes y tomadas.
