@@ -104,6 +104,48 @@ make reproduce       # reproduce las cifras del último reporte publicado
 make test            # corre la suite de validación
 ```
 
+## Cómo consumir los datos
+
+Cada tabla procesada es un archivo **parquet** bajo `data/processed/`,
+regenerable en cualquier momento desde `data/raw/` con `transform` — no hace
+falta un servidor ni una base de datos, se lee directo con DuckDB, polars o
+pandas.
+
+| Tabla | Ruta | Grano | Cómo se produce |
+| --- | --- | --- | --- |
+| Incidencia SESNSP | `data/processed/sesnsp/incidencia_municipal/vintage=YYYY-MM-DD/incidencia_municipal.parquet` | municipio × mes × categoría delictiva | `observatorio transform sesnsp` |
+| Revisiones SESNSP | `data/processed/sesnsp/revisiones/de=A_a=B/` | celda revisada entre dos vintages | `observatorio diff sesnsp` |
+| Tasas municipales | `data/processed/tasas/vintage=YYYY-MM-DD/tasas_municipal.parquet` | municipio × año × categoría | `observatorio transform tasas` |
+| Tasas estatales | `data/processed/tasas/vintage=YYYY-MM-DD/tasas_estatal.parquet` | entidad × año × categoría | `observatorio transform tasas` |
+
+Las tablas de tasas agregan a nivel **anual** (el mensual queda pendiente a
+propósito — ver [`docs/metodologia.md`](docs/metodologia.md#4-denominadores-y-tasas))
+y traen `poblacion`/`tasa` en `null`, nunca fabricados, cuando CONAPO no tiene
+denominador para ese municipio (código administrativo de SESNSP sin
+geografía real, o municipio de creación reciente que la proyección vigente
+aún no incluye) — la columna `sin_denominador_motivo` dice por qué.
+
+Ejemplo con DuckDB (ajusta el vintage al que tengas en `data/processed/`;
+consulta `docs/USO.md` para la guía completa paso a paso):
+
+```sql
+-- tasa de homicidio doloso 2025 por entidad (agrega las modalidades:
+-- el grano de la tabla las trae separadas)
+SELECT entidad,
+       sum(conteo) AS conteo,
+       any_value(poblacion) AS poblacion,
+       round(sum(conteo) / any_value(poblacion) * 100000, 1) AS tasa
+FROM 'data/processed/tasas/vintage=2026-08-13/tasas_estatal.parquet'
+WHERE subtipo = 'Homicidio doloso' AND "año" = 2025
+GROUP BY entidad
+ORDER BY tasa DESC
+LIMIT 10;
+```
+
+El vintage de CONAPO usado para el denominador queda registrado en la propia
+tabla (columna `vintage_conapo`) y en `docs/decisiones/002-vintage-conapo.md`
+— cambia solo con una decisión deliberada, nunca en silencio entre corridas.
+
 ## Estructura del repositorio
 
 ```
@@ -131,6 +173,11 @@ primera clase, no un pendiente. Lee [`CONTRIBUTING.md`](CONTRIBUTING.md) para:
 
 ## Estado del proyecto
 
-En **Fase 0–1**: estructura, documentación y primer módulo de ingesta (SESNSP).
-Ver [`docs/decisiones/`](docs/decisiones/) para las decisiones de alcance
+Ingesta: SESNSP, INEGI EDR y CONAPO tienen módulo propio y snapshots reales en
+`data/raw/`. Transformación: incidencia SESNSP (formato largo, validado),
+revisiones/reexpresiones, y tasas por 100,000 habitantes (municipal y
+estatal) están implementadas y corridas contra datos reales; la conciliación
+SESNSP↔INEGI y el crosswalk de categorías siguen sin código. El dashboard y
+el reporte anual (`serving/`) todavía no existen. Ver
+[`docs/decisiones/`](docs/decisiones/) para las decisiones de alcance
 pendientes y tomadas.

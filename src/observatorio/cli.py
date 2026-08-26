@@ -9,6 +9,8 @@ from observatorio.ingestion import base as ingestion_base
 from observatorio.ingestion import conapo, inegi_edr, sesnsp
 from observatorio.transform import revisiones as revisiones_mod
 from observatorio.transform import sesnsp as sesnsp_transform
+from observatorio.transform import tasas as tasas_transform
+from observatorio.validate import tasas as tasas_validate
 from observatorio.validate.sesnsp import ValidationError
 
 app = typer.Typer(help="Pipeline de datos del Observatorio Delictivo MX.")
@@ -170,6 +172,58 @@ def transform_sesnsp(
         typer.echo(f"Tabla armonizada: {result.harmonized_path}")
     else:
         typer.echo("Tabla armonizada: omitida (el crosswalk aún no tiene filas para sesnsp).")
+    for advertencia in result.advertencias:
+        typer.secho(f"Advertencia: {advertencia}", fg=typer.colors.YELLOW)
+
+
+@transform.command("tasas")
+def transform_tasas_cmd(
+    vintage: Optional[str] = typer.Option(
+        None,
+        "--vintage",
+        help="Vintage de SESNSP ya transformado a usar (YYYY-MM-DD); por defecto el más reciente.",
+    ),
+    conapo_vintage: Optional[str] = typer.Option(
+        None,
+        "--conapo-vintage",
+        help=(
+            "Vintage de CONAPO a usar como denominador (YYYY-MM-DD); por defecto "
+            "el más reciente snapshoteado. Ver ADR-002: cambiarlo es una decisión "
+            "deliberada, no algo que deba pasar solo."
+        ),
+    ),
+    raw_root: Path = typer.Option(
+        ingestion_base.RAW_ROOT, "--raw-root", help="Raíz de los snapshots crudos."
+    ),
+    processed_root: Path = typer.Option(
+        tasas_transform.PROCESSED_ROOT,
+        "--processed-root",
+        help="Raíz de las tablas procesadas.",
+    ),
+) -> None:
+    """Tasas por 100,000 habitantes: incidencia SESNSP ÷ denominadores CONAPO."""
+    try:
+        result = tasas_transform.transform_tasas(
+            vintage_sesnsp=vintage,
+            vintage_conapo=conapo_vintage,
+            raw_root=raw_root,
+            processed_root=processed_root,
+        )
+    except tasas_validate.ValidationError as error:
+        for check in error.checks:
+            color = typer.colors.GREEN if check.ok else typer.colors.RED
+            marca = "✓" if check.ok else "✗"
+            typer.secho(f"{marca} {check.nombre}: {check.detalle}", fg=color)
+        typer.secho("Validación fallida: no se escribió ninguna salida.", fg=typer.colors.RED)
+        raise typer.Exit(1)
+
+    for check in result.checks:
+        typer.secho(f"✓ {check.nombre}: {check.detalle}", fg=typer.colors.GREEN)
+    typer.echo(
+        f"SESNSP vintage={result.vintage_sesnsp} ÷ CONAPO vintage={result.vintage_conapo}"
+    )
+    typer.echo(f"Tasas municipales: {result.municipal_path} ({result.municipal_rows:,} filas)")
+    typer.echo(f"Tasas estatales:   {result.estatal_path} ({result.estatal_rows:,} filas)")
     for advertencia in result.advertencias:
         typer.secho(f"Advertencia: {advertencia}", fg=typer.colors.YELLOW)
 

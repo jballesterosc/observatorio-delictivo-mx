@@ -28,14 +28,16 @@ Qué habilita, qué cierra, qué riesgos asume.
   defecto, municipal solo sobre un piso de confiabilidad, sin rankings
   municipales por tasa.
 
+## Decisiones propuestas, pendientes de aceptar
+
+- [**ADR-002 — Vintage único de proyecciones CONAPO**](002-vintage-conapo.md)
+  (propuesta 2026-08-25): fija la revisión de CONAPO capturada en
+  `vintage=2026-08-25` (actualización de origen 2025-10-27) como denominador
+  único para toda la serie histórica, y no como reemplazo silencioso ante
+  revisiones futuras. Bloquea además los umbrales concretos de ADR-001.
+
 ## Decisiones pendientes
 
-- **ADR-002 — Vintage único de proyecciones CONAPO** para los denominadores de
-  toda la serie. Bloquea además los umbrales concretos de ADR-001. La ingesta
-  ya está resuelta (manual, `observatorio ingest conapo --file`; la vía
-  automática está bloqueada de forma permanente por un WAF, ver
-  [ficha CONAPO](../fuentes/conapo.md)) — lo pendiente es la decisión
-  metodológica misma, no la mecánica de descarga.
 - **ADR-003 — Año de ocurrencia vs. año de registro** en la conciliación
   SESNSP↔INEGI. Determina el grano de la tabla de conciliación, así que se
   decide **antes** de escribir el transform de la EDR. Los insumos para

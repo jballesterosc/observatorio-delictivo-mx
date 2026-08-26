@@ -1,0 +1,14 @@
+{
+  "source": "conapo/proyecciones_poblacion/municipal_grupos_amplios",
+  "vintage": "2026-08-25",
+  "filename": "pobproy_ggrupos.csv",
+  "size_bytes": 23489194,
+  "sha256": "655297cb58b9c85bd73a125972ca130fc4b44d31bfc28f92bc5d31ec93ff6f91",
+  "snapshotted_at": "2026-08-25T18:10:47+00:00",
+  "resource_key": "municipal_grupos_amplios",
+  "encoding_detected": "utf-8",
+  "method": "manual",
+  "url": "https://www.datos.gob.mx/dataset/proyecciones-de-poblacion",
+  "url_declared_by": "operador",
+  "original_path": "/Users/jayballesteros/Downloads/pobproy_ggrupos.csv"
+}

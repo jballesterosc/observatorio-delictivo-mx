@@ -1,0 +1,14 @@
+{
+  "source": "conapo/proyecciones_poblacion/municipal_indicadores",
+  "vintage": "2026-08-25",
+  "filename": "pobproy_inddemo.csv",
+  "size_bytes": 23415963,
+  "sha256": "64903f768b4bed43672131f8179e14b6ce3b8d7a1671c51de7872a51ad26341e",
+  "snapshotted_at": "2026-08-25T18:10:48+00:00",
+  "resource_key": "municipal_indicadores",
+  "encoding_detected": "utf-8",
+  "method": "manual",
+  "url": "https://www.datos.gob.mx/dataset/proyecciones-de-poblacion",
+  "url_declared_by": "operador",
+  "original_path": "/Users/jayballesteros/Downloads/pobproy_inddemo.csv"
+}

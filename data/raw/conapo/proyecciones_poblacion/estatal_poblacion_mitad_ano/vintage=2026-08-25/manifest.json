@@ -1,0 +1,14 @@
+{
+  "source": "conapo/proyecciones_poblacion/estatal_poblacion_mitad_ano",
+  "vintage": "2026-08-25",
+  "filename": "00_Pob_Mitad_1950_2070.csv",
+  "size_bytes": 45228748,
+  "sha256": "89db6adc7930965fb5b5c01ad3a98765ed90afa6a151c2cfb913acc2b9e0cac6",
+  "snapshotted_at": "2026-08-25T18:10:48+00:00",
+  "resource_key": "estatal_poblacion_mitad_ano",
+  "encoding_detected": "utf-8",
+  "method": "manual",
+  "url": "https://www.datos.gob.mx/dataset/proyecciones-de-poblacion",
+  "url_declared_by": "operador",
+  "original_path": "/Users/jayballesteros/Downloads/00_Pob_Mitad_1950_2070.csv"
+}

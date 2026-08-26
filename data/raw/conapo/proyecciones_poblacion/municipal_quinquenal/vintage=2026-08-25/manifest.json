@@ -1,0 +1,14 @@
+{
+  "source": "conapo/proyecciones_poblacion/municipal_quinquenal",
+  "vintage": "2026-08-25",
+  "filename": "pobproy_quinq1.csv",
+  "size_bytes": 36658654,
+  "sha256": "1a8f07be08de082a0c33404f0fbce9d9292845a8c8290153a6ad2e1889bab31a",
+  "snapshotted_at": "2026-08-25T18:10:47+00:00",
+  "resource_key": "municipal_quinquenal",
+  "encoding_detected": "utf-8",
+  "method": "manual",
+  "url": "https://www.datos.gob.mx/dataset/proyecciones-de-poblacion",
+  "url_declared_by": "operador",
+  "original_path": "/Users/jayballesteros/Downloads/pobproy_quinq1.csv"
+}

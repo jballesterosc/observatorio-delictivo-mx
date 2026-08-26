@@ -60,18 +60,41 @@ corresponde a una conversación aparte con el equipo.
 
 ## 4. Denominadores y tasas
 
-`[PENDIENTE]` — Principios ya definidos:
-
 - Todas las tasas son por 100,000 habitantes con denominadores de CONAPO.
-- **Se fija un solo vintage de proyecciones CONAPO para toda la serie** (se
-  registrará como ADR). Mezclar vintages de proyección introduce quiebres
-  artificiales en las tasas.
-- Por documentar: vintage elegido; tratamiento de municipios de población muy
-  pequeña (umbral mínimo de población y/o suavizamiento para rankings).
+- **Se fija un solo vintage de proyecciones CONAPO para toda la serie**
+  ([ADR-002](decisiones/002-vintage-conapo.md), propuesta). Mezclar vintages
+  de proyección introduce quiebres artificiales en las tasas.
 - Ingesta ya resuelta, solo manual (`observatorio ingest conapo --file`): el
   dataset `proyecciones-de-poblacion` del CKAN de datos.gob.mx existe, pero el
   sitio bloquea con un WAF a cualquier cliente que no sea un navegador (ver
   [ficha CONAPO](fuentes/conapo.md)).
+- **Transform implementado** (`transform/tasas.py`, `observatorio transform
+  tasas`): incidencia SESNSP ÷ denominador CONAPO, grano **anual** por ahora.
+  Mensual queda pendiente a propósito: requeriría elegir un método de
+  interpolación de la población entre años (elcri.men usa spline cúbico desde
+  cada 1° de julio; ONC no documenta el suyo) — una decisión metodológica
+  real, no un default a asumir en silencio.
+- **Comparado contra tres fuentes de referencia (2026-08-25)** antes de
+  escribir el transform, para no inventar metodología: **elcri.men**, cuyo
+  código fuente real (no solo su página) resultó usar los mismos dos archivos
+  de CONAPO que este proyecto — se verificaron cifras exactas contra su fuente
+  directa, no solo el nombre del dataset. **ONC** confirma en su nota
+  metodológica el mismo principio (carpetas ÷ proyección CONAPO × 100,000)
+  sin especificar el producto exacto de CONAPO. **México Evalúa** no se pudo
+  verificar de primera mano (su PDF de metodología dio 403); lo reportado por
+  fuentes secundarias — que usan CONAPO 2015–2019 pero cambian a estimaciones
+  de INEGI (Marco de Muestreo de Viviendas) para 2020–2025 — se deja anotado
+  como no confirmado, no como adoptado ni descartado.
+- **Huecos de denominador reales, no fabricados.** SESNSP trae 11 claves de
+  municipio sin población CONAPO en el vintage vigente: 8 son cubetas
+  administrativas propias de SESNSP sin geografía real ("No Especificado",
+  "Otros Municipios"), y 3 son municipios reales de creación reciente que la
+  proyección de CONAPO todavía no incorpora (Villa de Pozos, S.L.P.; Eldorado
+  y Juan José Ríos, Sinaloa). Ninguno recibe una tasa fabricada: el transform
+  conserva el conteo crudo y marca `sin_denominador_motivo` con la razón.
+- Por documentar: tratamiento de municipios de población muy pequeña (umbral
+  mínimo de población y/o suavizamiento para rankings) — ADR-001, ahora
+  desbloqueado con denominadores reales en mano.
 
 ## 5. Cifra negra
 
